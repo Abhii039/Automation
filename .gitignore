@@ -5,6 +5,7 @@ env/
 # Environment Variables / Secrets
 .env
 .env.*
+seen_jobs.json
 
 # Python Cache
 __pycache__/

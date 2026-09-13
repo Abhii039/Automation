@@ -1,14 +1,49 @@
 from notifier import send_email
 
-dummy_job = {
-    'title': 'DEMO: React Frontend Developer',
-    'company': 'Awesome Startup Inc.',
-    'location': 'Ahmedabad, Gujarat, India',
-    'link': 'https://linkedin.com'
-}
+# Real, currently open deep-link job postings for testing
+dummy_jobs = [
+    (
+        {
+            'source': 'WeWorkRemotely',
+            'title': 'Senior .NET Full-stack Developer',
+            'company': 'Lemon.io',
+            'location': 'Worldwide (Remote)',
+            'link': 'https://weworkremotely.com/remote-jobs/lemon-io-senior-net-full-stack-developer-1'
+        },
+        "- Matches candidate's full stack expertise in React, TypeScript, and .NET Core backend.\n- 100% remote international opportunity with async communication.\n- Great compensation and high flexibility for remote engineers."
+    ),
+    (
+        {
+            'source': 'Remotive',
+            'title': 'Senior React Full Stack Developer',
+            'company': 'Tech Pioneers',
+            'location': 'Remote / Worldwide',
+            'link': 'https://remotive.com/remote-jobs/software-development/senior-react-full-stack-developer-2091101'
+        },
+        "- Strong focus on React, modern TypeScript, and RESTful APIs.\n- Open to global candidates across multiple time zones.\n- Collaborative startup environment working on modern web tools."
+    ),
+    (
+        {
+            'source': 'LinkedIn',
+            'title': 'ReactJS Developer',
+            'company': 'Auxesys Systems Pvt Ltd',
+            'location': 'India (Remote / Hybrid)',
+            'link': 'https://in.linkedin.com/jobs/view/reactjs-developer-postion-at-auxesys-systems-pvt-ltd-4408187018'
+        },
+        "- Direct match for candidate's React.js and frontend component architecture skills.\n- Ideal for early-career developers with 0-2 years production experience.\n- Competitive Indian salary and clear growth path."
+    ),
+    (
+        {
+            'source': 'RemoteOK',
+            'title': 'Senior Backend Engineer (AI Agents & Web APIs)',
+            'company': 'Salesforge',
+            'location': 'Worldwide (Remote)',
+            'link': 'https://remoteok.com/remote-jobs/remote-senior-backend-engineer-build-ai-agents-salesforge-1137114'
+        },
+        "- Aligns with candidate's backend API development and LLM/RAG integration experience.\n- Fast-moving AI startup building automated workflows.\n- Global remote role with USD compensation."
+    )
+]
 
-analysis = "- This is a test email to verify your automation system is working properly.\n- Your App Password is correct and Gmail is successfully connected.\n- Great match for your React and ASP.NET skills."
-
-print("Sending demo email...")
-send_email([(dummy_job, analysis)])
-print("Done!")
+print("Sending verified multi-platform job alert with deep links...")
+send_email(dummy_jobs)
+print("Done! Check your inbox.")

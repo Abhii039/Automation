@@ -1,69 +1,104 @@
 import os
+import time
 import google.generativeai as genai
 from dotenv import load_dotenv
 
 load_dotenv()
 
-# Configure the API key
 api_key = os.getenv("GEMINI_API_KEY")
 if api_key:
     genai.configure(api_key=api_key)
 
-RESUME_TEXT = """
-Abhi Dobariya
-Role: Full Stack Developer / Software Developer
-Experience: 11 months production experience (Fresher/Junior)
-Target Salary: 5-6 Lakhs Per Annum (LPA)
-Skills: C#, JavaScript, TypeScript, Python, Java, HTML, React, Microsoft SQL Server, ASP.NET Core, LLM Integration, RAG, Ollama, Vector Databases, CLI Development, MCP.
-Projects: 
-1. Bug Detector CLI tool using Node.js, TypeScript, SQLite, Ollama, Gemini/DeepSeek API, and RAG.
-2. Dynamic Form Management module using React (TypeScript) and ASP.NET Web API.
-3. Blogging Website using React.js, ASP.net, Material-UI.
-Education: B-Tech in Computer Science (Sept 2022 - June 2026), CGPA: 9.52/10.0.
+CANDIDATE_PROFILE = """
+Candidate: Abhi Dobariya
+Current Role: Full Stack Developer / Software Developer
+Production Experience: 11 months production experience (Junior / Early Career Full Stack Developer)
+Core Tech Stack:
+- Frontend: React.js, TypeScript, JavaScript, HTML5, CSS3, Material-UI, Tailwind CSS
+- Backend: ASP.NET Core, C#, Web API, Node.js, Python, RESTful Services
+- Databases: Microsoft SQL Server, PostgreSQL, SQLite, Vector Databases (ChromaDB)
+- AI & Tools: LLM Integration, RAG, Ollama, Gemini API, CLI Development, Git, Docker basics
+
+Featured Projects:
+1. Bug Detector CLI Tool: Built with TypeScript, Node.js, SQLite, Ollama, Gemini API, and RAG.
+2. Dynamic Form Management: React (TypeScript) frontend + ASP.NET Web API backend + SQL Server.
+3. Blogging Platform: Full-stack application with React.js, ASP.NET Core, and Material-UI.
+
+Target Roles: Full Stack Developer, React Developer, ASP.NET / .NET Developer, Software Engineer.
+Target Locations: 
+- Remote (Worldwide / Global / Anywhere / US & EU remote friendly)
+- India (Remote, Hybrid, or On-site)
+Target Compensation: Open to international salaries (USD/EUR, competitive remote rates) or 5-6+ LPA in India.
 """
 
 def evaluate_job(job):
+    """
+    Evaluates a job listing using Gemini 2.5 Flash against candidate's profile.
+    Returns (is_match: bool, analysis: str).
+    """
     if not api_key or api_key == "your_gemini_api_key":
         print("Gemini API key is not configured. Skipping evaluation.")
         return False, ""
 
-    model = genai.GenerativeModel('gemini-2.5-flash')
+    model = genai.GenerativeModel("gemini-2.5-flash")
     
     prompt = f"""
-    You are an expert AI recruiter. Evaluate the following job description to see if it is a good match for the candidate.
-    
-    Candidate Profile:
-    {RESUME_TEXT}
-    Target Locations: Ahmedabad, Rajkot, Pune.
-    Target Experience Level: 0-1 years (Entry-level, Fresher, or Junior).
-    Target Salary: 5-6 LPA (if mentioned in JD, ensure it's around this range. If not mentioned, ignore).
-    
-    Job Details:
-    Title: {job['title']}
-    Company: {job['company']}
-    Location: {job['location']}
-    Description: {job['description']}
-    
-    Task:
-    1. Determine if this job is a strong match for the candidate's skills (React, ASP.NET, C#, Python, etc.) and experience level (Fresher/0-1 years).
-    2. If it is NOT a match (e.g., requires 3+ years experience, entirely wrong tech stack), respond with exactly the word "NO".
-    3. If it IS a match, respond starting with "YES" followed by exactly 3 bullet points explaining why it's a good fit or highlighting key requirements.
-    
-    Response format if match:
-    YES
-    - Point 1
-    - Point 2
-    - Point 3
-    """
-    
-    try:
-        response = model.generate_content(prompt)
-        text = response.text.strip()
-        if text.startswith("YES"):
-            # Return the points
-            lines = text.split("\n")[1:] # Skip the YES
-            return True, "\n".join(lines).strip()
-        return False, ""
-    except Exception as e:
-        print(f"Error evaluating job '{job['title']}': {e}")
-        return False, ""
+You are an expert technical AI recruiter reviewing an international job opportunity for candidate Abhi Dobariya.
+
+Candidate Profile:
+{CANDIDATE_PROFILE}
+
+Job Listing to Evaluate:
+- Platform: {job.get('source', 'Web')}
+- Title: {job.get('title')}
+- Company: {job.get('company')}
+- Location: {job.get('location')}
+- Link: {job.get('link')}
+
+Job Description / Summary:
+{job.get('description', '')[:3500]}
+
+Evaluation Guidelines:
+1. Tech Stack Match:
+   - Strong preference for Full Stack, React, TypeScript, ASP.NET / .NET / C#, or SQL / database roles.
+   - Also consider software developer roles where candidate's strong foundation in React + TypeScript + Backend is applicable.
+2. Experience Level:
+   - Candidate has 11 months production experience + strong projects.
+   - Acceptable: Fresher, Entry-level, Junior, Associate, Early Career (0-2 years), or any role that does NOT explicitly require 4+ years of senior experience.
+   - REJECT: Strictly Senior, Staff, Lead, Architect, or 5+ years mandatory requirement.
+3. Location / Remote Eligibility:
+   - Accept: Remote (Worldwide, Anywhere, Global, Remote-friendly, US/EU/UK remote where international candidates can apply, or India).
+   - REJECT: Only if the job strictly demands on-site physical residency in a foreign country (e.g., "Must be physically residing in Dallas, Texas on-site").
+4. Compensation:
+   - Accept competitive international USD/EUR rates or 5-6+ LPA for Indian roles.
+
+Decision:
+- If this position is NOT a good fit, reply ONLY with the word "NO".
+- If this position IS a good fit, reply starting with "YES" on the first line, followed by exactly 3 crisp bullet points:
+  * Skill Match: How the job aligns with their React, TypeScript, ASP.NET, or SQL skills.
+  * Experience & Role Fit: Why it fits their 11-month early-career / junior background.
+  * Work Mode & Advantage: Remote/international aspect and key highlight from the posting.
+"""
+
+    max_retries = 3
+    for attempt in range(max_retries):
+        try:
+            response = model.generate_content(prompt)
+            text = response.text.strip()
+            
+            if text.startswith("YES"):
+                lines = text.split("\n")[1:]
+                analysis = "\n".join(lines).strip()
+                return True, analysis
+            return False, ""
+        except Exception as e:
+            err_msg = str(e)
+            if "429" in err_msg or "ResourceExhausted" in err_msg:
+                wait_time = (attempt + 1) * 5
+                print(f"[Gemini] Quota rate limit hit. Pausing {wait_time}s before retry...")
+                time.sleep(wait_time)
+            else:
+                print(f"[Gemini] Error evaluating '{job.get('title')}': {e}")
+                return False, ""
+
+    return False, ""
