@@ -24,6 +24,18 @@ dummy_jobs = [
     ),
     (
         {
+            'source': 'Honeywell',
+            'title': 'Software Engr I',
+            'company': 'Honeywell',
+            'location': 'Bengaluru, Karnataka, India',
+            'link': 'https://careers.honeywell.com/en/sites/Honeywell/job/156538/'
+        },
+        "- Strong match for candidate's full stack foundation with React, TypeScript, and backend API skills.\n"
+        "- Engineer I level - ideal for 0-2 years experience (candidate has 11 months production experience).\n"
+        "- Honeywell India engineering center with structured early-career growth path."
+    ),
+    (
+        {
             'source': 'LinkedIn',
             'title': 'ReactJS Developer',
             'company': 'Auxesys Systems Pvt Ltd',
@@ -31,16 +43,6 @@ dummy_jobs = [
             'link': 'https://in.linkedin.com/jobs/view/reactjs-developer-postion-at-auxesys-systems-pvt-ltd-4408187018'
         },
         "- Direct match for candidate's React.js and frontend component architecture skills.\n- Ideal for early-career developers with 0-2 years production experience.\n- Competitive Indian salary and clear growth path."
-    ),
-    (
-        {
-            'source': 'RemoteOK',
-            'title': 'Senior Backend Engineer (AI Agents & Web APIs)',
-            'company': 'Salesforge',
-            'location': 'Worldwide (Remote)',
-            'link': 'https://remoteok.com/remote-jobs/remote-senior-backend-engineer-build-ai-agents-salesforge-1137114'
-        },
-        "- Aligns with candidate's backend API development and LLM/RAG integration experience.\n- Fast-moving AI startup building automated workflows.\n- Global remote role with USD compensation."
     )
 ]
 

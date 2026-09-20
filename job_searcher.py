@@ -32,50 +32,7 @@ def matches_target_skills(text):
     return any(k in lower for k in TECH_KEYWORDS)
 
 # ==========================================
-# 1. REMOTE OK (Global Remote Tech Jobs)
-# ==========================================
-def fetch_remoteok_jobs():
-    print("[RemoteOK] Fetching remote jobs...")
-    url = "https://remoteok.com/api"
-    jobs = []
-    try:
-        res = requests.get(url, headers=HEADERS, timeout=15)
-        if res.status_code != 200:
-            print(f"[RemoteOK] Failed with status {res.status_code}")
-            return []
-        
-        items = res.json()
-        for item in items:
-            if not isinstance(item, dict):
-                continue
-            
-            title = item.get("position", "")
-            tags = " ".join(item.get("tags", []))
-            company = item.get("company", "Unknown")
-            description = clean_html_text(item.get("description", ""))
-            
-            combined_text = f"{title} {tags} {description}"
-            if matches_target_skills(combined_text):
-                job_id = f"remoteok_{item.get('id', item.get('slug'))}"
-                link = item.get("apply_url") or item.get("url") or f"https://remoteok.com/remote-jobs/{item.get('id')}"
-                location = item.get("location") or "Worldwide / Remote"
-                
-                jobs.append({
-                    "id": job_id,
-                    "title": title,
-                    "company": company,
-                    "location": location,
-                    "link": link,
-                    "description": description[:3500],
-                    "source": "RemoteOK"
-                })
-        print(f"[RemoteOK] Found {len(jobs)} relevant jobs.")
-    except Exception as e:
-        print(f"[RemoteOK] Error fetching jobs: {e}")
-    return jobs
-
-# ==========================================
-# 2. WE WORK REMOTELY (WWR) (International Remote Jobs)
+# 1. WE WORK REMOTELY (WWR) (International Remote Jobs)
 # ==========================================
 def fetch_weworkremotely_jobs():
     print("[WeWorkRemotely] Fetching remote developer RSS feeds...")
@@ -216,7 +173,7 @@ def fetch_arbeitnow_jobs():
                 tags = " ".join(item.get("tags", []))
                 desc = clean_html_text(item.get("description", ""))
                 if matches_target_skills(f"{title} {tags} {desc}"):
-                    loc = item.get("location", "Remote")
+                    loc = item.get("location") or "Remote"
                     if item.get("remote"):
                         loc = f"{loc} (Remote)"
                     jobs.append({
@@ -374,8 +331,9 @@ def fetch_linkedin_jobs():
 # ==========================================
 def fetch_all_jobs():
     """
-    Queries all supported job boards:
-    - RemoteOK (International Remote)
+    Queries company career websites and all supported job boards:
+    - Company Career Sites: Honeywell, NeoSOFT, Stripe, Databricks,
+      MongoDB, GitLab, Elastic, Cloudflare (SDE-1 / entry-level focus)
     - We Work Remotely (International Remote Developer)
     - Remotive (International Remote Software Dev)
     - Jobicy (Global Remote Developer)
@@ -386,18 +344,22 @@ def fetch_all_jobs():
     print("========================================")
     print("Starting Multi-Platform Job Search...")
     print("========================================")
-    
+
     all_jobs = []
-    
-    # Run each source independently
-    all_jobs.extend(fetch_remoteok_jobs())
+
+    # Company career sites first so they get AI-evaluation priority
+    # (main.py evaluates the newest N jobs of the batch)
+    from company_careers import fetch_company_career_jobs
+    all_jobs.extend(fetch_company_career_jobs())
+
+    # Run each job board independently
     all_jobs.extend(fetch_weworkremotely_jobs())
     all_jobs.extend(fetch_remotive_jobs())
     all_jobs.extend(fetch_jobicy_jobs())
     all_jobs.extend(fetch_arbeitnow_jobs())
     all_jobs.extend(fetch_wellfound_jobs())
     all_jobs.extend(fetch_linkedin_jobs())
-    
+
     print("========================================")
     print(f"Total raw jobs collected across all platforms: {len(all_jobs)}")
     print("========================================")

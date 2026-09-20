@@ -24,7 +24,8 @@ Featured Projects:
 2. Dynamic Form Management: React (TypeScript) frontend + ASP.NET Web API backend + SQL Server.
 3. Blogging Platform: Full-stack application with React.js, ASP.NET Core, and Material-UI.
 
-Target Roles: Full Stack Developer, React Developer, ASP.NET / .NET Developer, Software Engineer.
+Target Roles: SDE 1 / Software Development Engineer (Entry Level), Software Engineer I/II,
+Full Stack Developer, React Developer, ASP.NET / .NET Developer, Software Engineer.
 Target Locations: 
 - Remote (Worldwide / Global / Anywhere / US & EU remote friendly)
 - India (Remote, Hybrid, or On-site)
@@ -64,6 +65,7 @@ Evaluation Guidelines:
    - Also consider software developer roles where candidate's strong foundation in React + TypeScript + Backend is applicable.
 2. Experience Level:
    - Candidate has 11 months production experience + strong projects.
+   - STRONG preference for SDE 1 / Software Engineer I / Early Career / Graduate / Associate roles.
    - Acceptable: Fresher, Entry-level, Junior, Associate, Early Career (0-2 years), or any role that does NOT explicitly require 4+ years of senior experience.
    - REJECT: Strictly Senior, Staff, Lead, Architect, or 5+ years mandatory requirement.
 3. Location / Remote Eligibility:

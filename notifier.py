@@ -8,12 +8,20 @@ load_dotenv()
 
 SOURCE_COLORS = {
     "LinkedIn": "#0A66C2",
-    "RemoteOK": "#FF4742",
     "WeWorkRemotely": "#E65100",
     "Wellfound": "#111827",
     "Remotive": "#059669",
     "Jobicy": "#4F46E5",
     "Arbeitnow": "#0284C7",
+    # Company career websites
+    "Honeywell": "#FF3D00",
+    "NeoSOFT": "#6D28D9",
+    "Stripe": "#635BFF",
+    "Databricks": "#FF3621",
+    "MongoDB": "#4DB33D",
+    "GitLab": "#FC6D26",
+    "Elastic": "#FEC514",
+    "Cloudflare": "#F6821F",
 }
 
 def send_email(matched_jobs):
@@ -30,7 +38,7 @@ def send_email(matched_jobs):
         return
 
     msg = MIMEMultipart("alternative")
-    msg['Subject'] = f"🚀 Job Match Alert: {len(matched_jobs)} New Full Stack & Remote Developer Roles Found!"
+    msg['Subject'] = f"🚀 Job Match Alert: {len(matched_jobs)} New SDE-1 / Full Stack & Remote Developer Roles Found!"
     msg['From'] = f"Job Hunter AI <{sender_email}>"
     msg['To'] = receiver_email
 
@@ -96,7 +104,7 @@ def send_email(matched_jobs):
                 {cards_html}
             </div>
             <div style="text-align: center; margin-top: 20px; color: #9ca3af; font-size: 12px;">
-                Job Automation Engine &bull; Searching LinkedIn, RemoteOK, WeWorkRemotely, Wellfound, Remotive & Jobicy
+                Job Automation Engine &bull; Company Career Sites (Honeywell, NeoSOFT, Stripe, Databricks, MongoDB, GitLab, Elastic, Cloudflare) &bull; LinkedIn, WeWorkRemotely, Wellfound, Remotive, Jobicy &amp; Arbeitnow
             </div>
         </div>
     </body>

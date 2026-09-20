@@ -16,10 +16,12 @@ import tracker
 def run_automation(force=False):
     print("------------------------------------------------------------")
     print(f"Starting Multi-Platform Job Search & AI Evaluation at {time.strftime('%Y-%m-%d %H:%M:%S')}")
-    print("Focus: Full Stack Developer (React, ASP.NET, TypeScript, SQL, Remote/International)")
+    print("Focus: SDE 1 / Entry-Level Full Stack Developer (React, ASP.NET, TypeScript, SQL)")
+    print("Sources: Company Career Sites (Honeywell, NeoSOFT, Stripe, Databricks, MongoDB,")
+    print("         GitLab, Elastic, Cloudflare) + LinkedIn, WWR, Remotive, Jobicy, Arbeitnow, Wellfound")
     print("------------------------------------------------------------")
-    
-    # 1. Fetch from all platforms (LinkedIn, RemoteOK, WWR, Remotive, Jobicy, Arbeitnow, Wellfound)
+
+    # 1. Fetch from company career sites + all job boards
     raw_jobs = fetch_all_jobs()
     print(f"\n[Step 1] Collected {len(raw_jobs)} total matching jobs across all platforms.")
     
@@ -36,8 +38,9 @@ def run_automation(force=False):
         print("------------------------------------------------------------")
         return
         
-    # Limit max evaluations per batch to stay safely within API quotas
-    batch_limit = 40
+    # Limit max evaluations per batch to stay safely within API quotas.
+    # Company career site jobs are fetched first and get priority.
+    batch_limit = 50
     if len(jobs_to_evaluate) > batch_limit:
         print(f"Prioritizing top {batch_limit} newest jobs for AI evaluation to conserve API quota.")
         jobs_to_evaluate = jobs_to_evaluate[:batch_limit]
