@@ -236,6 +236,59 @@ def send_daily_hr_batch(dry_run=False, limit=DAILY_LIMIT):
         print(f"Updated status saved to {CONTACTS_CSV.name}.\n")
 
 
+def send_single_email(to_email, name="", company=""):
+    """Send an immediate single email to any recipient and update CSV if present."""
+    sender_email = os.getenv("SENDER_EMAIL")
+    sender_password = os.getenv("SENDER_PASSWORD")
+
+    if not sender_email or not sender_password or sender_email == "your_email@gmail.com":
+        print("[ERROR] SENDER_EMAIL or SENDER_PASSWORD not configured in .env file.")
+        return False
+
+    to_email = to_email.strip()
+    if not to_email:
+        print("[ERROR] Recipient email is required.")
+        return False
+
+    subject_tpl, text_tpl, html_tpl = load_templates()
+    contacts = load_contacts()
+
+    # Check if recipient already exists in contacts CSV
+    matched = next((c for c in contacts if c.get("email", "").lower() == to_email.lower()), None)
+    recipient = matched if matched else {
+        "email": to_email,
+        "name": name.strip(),
+        "company": company.strip(),
+    }
+    if matched:
+        if name.strip():
+            recipient["name"] = name.strip()
+        if company.strip():
+            recipient["company"] = company.strip()
+
+    try:
+        server = smtplib.SMTP("smtp.gmail.com", 587)
+        server.starttls()
+        server.login(sender_email, sender_password)
+        msg, subj = create_message(sender_email, recipient, subject_tpl, text_tpl, html_tpl)
+        server.sendmail(sender_email, to_email, msg.as_string())
+        server.quit()
+        print(f"✅ Single email sent to {to_email} (Subject: {subj})")
+
+        if matched:
+            matched["status"] = "sent"
+            matched["sent_at"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            save_contacts(contacts)
+            print(f"Updated status for {to_email} in {CONTACTS_CSV.name}.")
+        return True
+    except Exception as e:
+        print(f"[ERROR] Failed to send email to {to_email}: {e}")
+        if matched:
+            matched["status"] = f"error: {str(e)[:40]}"
+            save_contacts(contacts)
+        return False
+
+
 def start_scheduler(target_time=SCHEDULED_TIME):
     """Runs a daily schedule loop at target_time (e.g. '09:30')."""
     import schedule
@@ -262,10 +315,24 @@ if __name__ == "__main__":
         send_daily_hr_batch(dry_run=True)
     elif "--send-now" in args:
         send_daily_hr_batch(dry_run=False)
+    elif "--send-one" in args:
+        def _get_arg(flag, env_key):
+            if flag in args:
+                idx = args.index(flag)
+                if idx + 1 < len(args):
+                    return args[idx + 1]
+            return os.getenv(env_key, "")
+
+        target_email = _get_arg("--email", "TARGET_EMAIL")
+        target_name = _get_arg("--name", "TARGET_NAME")
+        target_company = _get_arg("--company", "TARGET_COMPANY")
+        ok = send_single_email(target_email, target_name, target_company)
+        sys.exit(0 if ok else 1)
     elif "--schedule" in args:
         start_scheduler(SCHEDULED_TIME)
     else:
         print("Usage:")
         print("  python hr_mailer.py --dry-run   : Preview emails without sending")
         print("  python hr_mailer.py --send-now  : Send batch immediately")
+        print("  python hr_mailer.py --send-one --email a@b.com [--name N] [--company C]")
         print("  python hr_mailer.py --schedule  : Run scheduler every day at 09:30 AM")
