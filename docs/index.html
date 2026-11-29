@@ -7,32 +7,73 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=4" />
+  <link rel="stylesheet" href="style.css?v=5" />
 </head>
 <body>
-  <!-- Login Gate -->
-  <div id="loginScreen" class="login-wrap">
-    <form id="loginForm" class="login-card">
-      <div class="login-head">
-        <div class="ws-logo">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-        </div>
-        <div>
-          <div class="login-title">Sign in to Outreach</div>
-          <div class="muted">Enter your credentials to access the control panel</div>
+  <!-- Split-Screen Login Gate -->
+  <div id="loginScreen" class="login-split">
+    <div class="login-left">
+      <div class="login-brand">
+        <span class="login-brand-icon">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+        </span>
+        <span>Outreach</span>
+      </div>
+
+      <div class="login-hero">
+        <h1>Manage outreach.<br />Send on schedule.</h1>
+        <p>Contacts, templates, resume and GitHub Actions in one workspace. Built for fast, automated HR outreach.</p>
+
+        <div class="login-hints">
+          <div class="hint-row">
+            <span>Contacts &amp; batch control</span>
+            <kbd>CSV</kbd>
+          </div>
+          <div class="hint-row">
+            <span>Manual &amp; scheduled sends</span>
+            <kbd>IST</kbd>
+          </div>
+          <div class="hint-row">
+            <span>GitHub Actions runner</span>
+            <kbd>GHA</kbd>
+          </div>
         </div>
       </div>
-      <label class="field">
-        <span>Email</span>
-        <input type="email" id="loginEmail" required placeholder="you@example.com" autocomplete="username" />
-      </label>
-      <label class="field">
-        <span>Password</span>
-        <input type="password" id="loginPassword" required placeholder="••••••••" autocomplete="current-password" />
-      </label>
-      <div id="loginError" class="login-error hidden">Invalid email or password.</div>
-      <button type="submit" class="btn btn-accent btn-sm" style="width: 100%; padding: 8px;">Sign In</button>
-    </form>
+
+      <div class="login-copy">&copy; Abhii039 &middot; Outreach Studio</div>
+    </div>
+
+    <div class="login-right">
+      <form id="loginForm" class="login-form">
+        <div class="login-heading">
+          <h2>Sign in</h2>
+          <p>Use your outreach email to continue.</p>
+        </div>
+
+        <label class="field">
+          <span>Email</span>
+          <input type="email" id="loginEmail" required placeholder="you@example.com" autocomplete="username" />
+        </label>
+
+        <label class="field">
+          <span>Password</span>
+          <div class="pwd-wrap">
+            <input type="password" id="loginPassword" required placeholder="••••••••" autocomplete="current-password" />
+            <button type="button" id="togglePwdBtn" class="pwd-eye" title="Show/Hide Password">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </label>
+
+        <label class="keep-signed">
+          <input type="checkbox" id="keepSignedIn" checked />
+          <span>Keep me signed in on this device</span>
+        </label>
+
+        <div id="loginError" class="login-error hidden">Invalid email or password.</div>
+        <button type="submit" class="btn-signin">Sign in</button>
+      </form>
+    </div>
   </div>
 
   <div class="app-shell hidden" id="appShell">
@@ -326,6 +367,6 @@
   </div>
 
   <div id="toast" class="toast hidden"></div>
-  <script src="app.js?v=4"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>

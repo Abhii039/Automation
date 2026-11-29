@@ -666,6 +666,11 @@ function unlockApp() {
   }
 }
 
+$("togglePwdBtn").addEventListener("click", () => {
+  const pwd = $("loginPassword");
+  pwd.type = pwd.type === "password" ? "text" : "password";
+});
+
 $("loginForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   $("loginError").classList.add("hidden");
@@ -673,7 +678,11 @@ $("loginForm").addEventListener("submit", async (e) => {
   const pwd = $("loginPassword").value;
   const digest = await sha256Hex(`${AUTH_SALT}:${email}:${pwd}`);
   if (digest === AUTH_HASH) {
-    localStorage.setItem(AUTH_SESSION_KEY, AUTH_HASH);
+    if ($("keepSignedIn").checked) {
+      localStorage.setItem(AUTH_SESSION_KEY, AUTH_HASH);
+    } else {
+      sessionStorage.setItem(AUTH_SESSION_KEY, AUTH_HASH);
+    }
     unlockApp();
   } else {
     $("loginError").classList.remove("hidden");
@@ -682,13 +691,17 @@ $("loginForm").addEventListener("submit", async (e) => {
 
 $("logoutBtn").addEventListener("click", () => {
   localStorage.removeItem(AUTH_SESSION_KEY);
+  sessionStorage.removeItem(AUTH_SESSION_KEY);
   $("appShell").classList.add("hidden");
   $("loginScreen").classList.remove("hidden");
   $("loginPassword").value = "";
 });
 
 window.addEventListener("DOMContentLoaded", () => {
-  if (localStorage.getItem(AUTH_SESSION_KEY) === AUTH_HASH) {
+  if (
+    localStorage.getItem(AUTH_SESSION_KEY) === AUTH_HASH ||
+    sessionStorage.getItem(AUTH_SESSION_KEY) === AUTH_HASH
+  ) {
     unlockApp();
   }
 });
