@@ -1,19 +1,10 @@
 const STORAGE_KEY = "hr_outreach_gh_cfg";
-const THEME_KEY = "hr_outreach_theme";
 const WORKFLOW_PATH = ".github/workflows/hr_mailer.yml";
 const CONTACTS_PATH = "hr_contacts.csv";
 const RESUME_PATH = "resume.pdf";
 const SUBJECT_PATH = "templates/hr_subject.txt";
 const TEXT_PATH = "templates/hr_email.txt";
 const HTML_PATH = "templates/hr_email.html";
-
-const TAB_META = {
-  overview: ["Overview & Quick Send", "Monitor outreach metrics, trigger manual sends, and track GitHub Actions."],
-  contacts: ["HR Contacts", "Enable, skip, add, remove, or individually email contacts in hr_contacts.csv."],
-  templates: ["Email Templates", "Customize your subject line, plain-text fallback, and HTML email body."],
-  schedule: ["Schedule & Resume", "Configure your daily IST send time and manage your attached resume.pdf."],
-  settings: ["GitHub Settings", "Connect your repository using a Fine-Grained Personal Access Token."],
-};
 
 const state = {
   repo: "Abhii039/Automation",
@@ -23,6 +14,7 @@ const state = {
   contacts: [],
   contactsDirty: false,
   statusFilter: "all",
+  collapsed: { pending: false, sent: false, skipped: false, error: false },
   shas: {},
   workflowRaw: "",
   pollTimer: null,
@@ -33,7 +25,7 @@ const $ = (id) => document.getElementById(id);
 function showToast(msg, isError = false) {
   const el = $("toast");
   el.textContent = msg;
-  el.style.borderLeftColor = isError ? "var(--danger)" : "var(--secondary)";
+  el.style.borderLeftColor = isError ? "var(--red)" : "var(--green)";
   el.classList.remove("hidden");
   clearTimeout(showToast._t);
   showToast._t = setTimeout(() => el.classList.add("hidden"), 4000);
@@ -53,32 +45,30 @@ async function withLoading(btn, label, fn) {
 
 // --- Navigation ---
 function switchTab(tab) {
-  document.querySelectorAll(".nav-item").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
-  document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === `tab-${tab}`));
-  const [title, desc] = TAB_META[tab] || ["Outreach Studio", ""];
-  $("pageTitle").textContent = title;
-  $("pageDesc").textContent = desc;
+  document.querySelectorAll(".nav-item, .subtab").forEach((el) => {
+    el.classList.toggle("active", el.dataset.tab === tab);
+  });
+  document.querySelectorAll(".tab-panel").forEach((p) => {
+    p.classList.toggle("active", p.id === `tab-${tab}`);
+  });
+  const titles = {
+    contacts: "Contacts",
+    overview: "Quick Send & Runs",
+    templates: "Templates",
+    schedule: "Schedule & Resume",
+    settings: "GitHub Settings",
+  };
+  $("pageTitle").textContent = titles[tab] || "Outreach";
 }
 
-document.querySelectorAll(".nav-item").forEach((btn) => {
+document.querySelectorAll(".nav-item, .subtab").forEach((btn) => {
   btn.addEventListener("click", () => switchTab(btn.dataset.tab));
 });
 document.querySelectorAll("[data-goto]").forEach((btn) => {
   btn.addEventListener("click", () => switchTab(btn.dataset.goto));
 });
 
-// --- Theme ---
-function applyTheme(theme) {
-  document.documentElement.setAttribute("data-theme", theme);
-  localStorage.setItem(THEME_KEY, theme);
-}
-$("themeToggleBtn").addEventListener("click", () => {
-  const cur = document.documentElement.getAttribute("data-theme") || "dark";
-  applyTheme(cur === "dark" ? "light" : "dark");
-});
-applyTheme(localStorage.getItem(THEME_KEY) || "dark");
-
-// --- Base64 UTF-8 helpers ---
+// --- Base64 UTF-8 ---
 function utf8ToBase64(str) {
   const bytes = new TextEncoder().encode(str);
   let bin = "";
@@ -90,6 +80,14 @@ function base64ToUtf8(b64) {
   const bin = atob(b64.replace(/\s/g, ""));
   const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
   return new TextDecoder().decode(bytes);
+}
+
+function escapeHtml(s) {
+  return String(s ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
 }
 
 // --- GitHub API ---
@@ -134,7 +132,7 @@ async function putFile(path, base64Content, message) {
   return res;
 }
 
-// --- CSV parser / serializer ---
+// --- CSV ---
 function parseCsv(text) {
   const rows = [];
   let cur = "", inQuotes = false, row = [];
@@ -183,83 +181,100 @@ function serializeCsv(contacts) {
   return lines.join("\n") + "\n";
 }
 
-function escapeHtml(s) {
-  return String(s ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
+// --- Grouped Contacts Rendering ---
+function classifyStatus(status) {
+  const s = (status || "").toLowerCase();
+  if (s === "sent") return "sent";
+  if (s === "skipped") return "skipped";
+  if (s.startsWith("error")) return "error";
+  return "pending";
 }
 
-// --- Contacts Rendering ---
 function setContactsDirty(dirty) {
   state.contactsDirty = dirty;
   $("contactsDirtyBadge").classList.toggle("hidden", !dirty);
 }
 
-function renderStats() {
-  const total = state.contacts.length;
-  const pending = state.contacts.filter((c) => ["", "pending"].includes((c.status || "").toLowerCase())).length;
-  const sent = state.contacts.filter((c) => (c.status || "").toLowerCase() === "sent").length;
-  const skipped = state.contacts.filter((c) => (c.status || "").toLowerCase() === "skipped").length;
-
-  $("kpiTotal").textContent = total;
-  $("kpiPending").textContent = pending;
-  $("kpiSent").textContent = sent;
-  $("kpiSkipped").textContent = skipped;
-  $("navPendingCount").textContent = pending;
-}
-
-function statusBadge(status) {
-  const s = (status || "pending").toLowerCase();
-  if (s === "sent") return `<span class="badge badge-ok">sent</span>`;
-  if (s === "skipped") return `<span class="badge badge-warn">skipped</span>`;
-  if (s.startsWith("error")) return `<span class="badge badge-err">${escapeHtml(status)}</span>`;
-  return `<span class="badge badge-info">pending</span>`;
+function updateCounts() {
+  const counts = { all: state.contacts.length, pending: 0, sent: 0, skipped: 0, error: 0 };
+  state.contacts.forEach((c) => { counts[classifyStatus(c.status)]++; });
+  $("cntAll").textContent = counts.all;
+  $("cntPending").textContent = counts.pending;
+  $("cntSent").textContent = counts.sent;
+  $("cntSkipped").textContent = counts.skipped;
+  $("cntError").textContent = counts.error;
+  $("navPendingCount").textContent = counts.pending;
+  if (state.connected) {
+    $("pageMeta").textContent = `${counts.all} contacts · ${counts.pending} pending · ${counts.sent} sent`;
+  }
 }
 
 function renderContacts() {
-  renderStats();
+  updateCounts();
   const q = $("searchContacts").value.trim().toLowerCase();
-  const filter = state.statusFilter;
-  const tbody = $("contactsTableBody");
-  tbody.innerHTML = "";
+  const groups = { pending: [], sent: [], skipped: [], error: [] };
 
   state.contacts.forEach((c, idx) => {
-    const st = (c.status || "pending").toLowerCase();
-    if (filter === "pending" && !["", "pending"].includes(st)) return;
-    if (filter === "sent" && st !== "sent") return;
-    if (filter === "skipped" && st !== "skipped") return;
-    if (filter === "error" && !st.startsWith("error")) return;
-
+    const bucket = classifyStatus(c.status);
+    if (state.statusFilter !== "all" && state.statusFilter !== bucket) return;
     const hay = `${c.email} ${c.name} ${c.company}`.toLowerCase();
     if (q && !hay.includes(q)) return;
+    groups[bucket].push({ c, idx });
+  });
 
-    const isSkipped = st === "skipped";
-    const initial = (c.name || c.email || "?").trim().charAt(0).toUpperCase();
-    const tr = document.createElement("tr");
-    tr.innerHTML = `
-      <td>
-        <div class="contact-cell">
-          <div class="avatar">${escapeHtml(initial)}</div>
-          <div>
-            <div class="contact-name">${escapeHtml(c.name || "Hiring Team")}</div>
-            <div class="contact-email">${escapeHtml(c.email)}</div>
-          </div>
-        </div>
-      </td>
-      <td>${escapeHtml(c.company || "—")}</td>
-      <td>${statusBadge(c.status)}</td>
-      <td class="muted">${escapeHtml(c.sent_at || "—")}</td>
-      <td style="text-align:right;">
-        <div class="actions-row" style="justify-content:flex-end;">
-          <button class="btn btn-sm btn-ghost" data-action="toggle" data-idx="${idx}">${isSkipped ? "Enable" : "Skip"}</button>
-          <button class="btn btn-sm btn-primary" data-action="send" data-idx="${idx}">Send</button>
-          <button class="btn btn-sm btn-danger" data-action="remove" data-idx="${idx}">Remove</button>
-        </div>
-      </td>
+  const groupMeta = [
+    { key: "pending", label: "Pending", cls: "s-pending" },
+    { key: "sent", label: "Sent", cls: "s-sent" },
+    { key: "skipped", label: "Skipped", cls: "s-skipped" },
+    { key: "error", label: "Errors", cls: "s-error" },
+  ];
+
+  const container = $("groupedContacts");
+  container.innerHTML = "";
+
+  groupMeta.forEach(({ key, label, cls }) => {
+    const items = groups[key];
+    if (state.statusFilter !== "all" && state.statusFilter !== key) return;
+
+    const isCollapsed = state.collapsed[key];
+    const header = document.createElement("button");
+    header.type = "button";
+    header.className = "group-header";
+    header.innerHTML = `
+      <span>${isCollapsed ? "▸" : "▾"}</span>
+      <span class="state-pill ${cls}"><span class="s-dot"></span>${label}</span>
+      <span class="group-count">${items.length}</span>
     `;
-    tbody.appendChild(tr);
+    header.addEventListener("click", () => {
+      state.collapsed[key] = !state.collapsed[key];
+      renderContacts();
+    });
+    container.appendChild(header);
+
+    if (isCollapsed) return;
+
+    items.forEach(({ c, idx }) => {
+      const row = document.createElement("div");
+      row.className = "list-row";
+      const keyCode = `HR-${String(idx + 1).padStart(2, "0")}`;
+      const isSkipped = key === "skipped";
+      row.innerHTML = `
+        <span class="col-key">${keyCode}</span>
+        <div class="col-title">
+          <span class="title-main">${escapeHtml(c.name || "Hiring Team")}</span>
+          <span class="title-sub">${escapeHtml(c.email)}</span>
+        </div>
+        <span class="state-pill ${cls}"><span class="s-dot"></span>${escapeHtml(c.status || "pending")}</span>
+        <span class="col-company">${escapeHtml(c.company || "—")}</span>
+        <span class="col-when">${escapeHtml(c.sent_at ? c.sent_at.split(" ")[0] : "Queued")}</span>
+        <div class="col-act">
+          <button class="btn btn-ghost btn-xs" data-action="toggle" data-idx="${idx}">${isSkipped ? "Enable" : "Skip"}</button>
+          <button class="btn btn-ghost btn-xs" data-action="send" data-idx="${idx}">▶ Send</button>
+          <button class="btn btn-danger btn-xs" data-action="remove" data-idx="${idx}">×</button>
+        </div>
+      `;
+      container.appendChild(row);
+    });
   });
 }
 
@@ -294,9 +309,9 @@ function updateScheduleHint() {
   $("overviewSchedule").textContent = `${ist} IST`;
 }
 
-// --- Load all repo data ---
+// --- Load Repo Data ---
 async function loadAll() {
-  $("authStatus").className = "conn-pill";
+  $("authStatus").querySelector(".status-dot").className = "status-dot dot-off";
   $("authStatusText").textContent = "Connecting...";
 
   const [contactsFile, subjFile, textFile, htmlFile, wfFile, resumeMeta] = await Promise.all([
@@ -308,6 +323,7 @@ async function loadAll() {
     ghFetch(`/contents/${RESUME_PATH}?ref=${encodeURIComponent(state.branch)}`).catch(() => null),
   ]);
 
+  state.connected = true;
   state.contacts = parseCsv(contactsFile.content);
   setContactsDirty(false);
   renderContacts();
@@ -335,25 +351,25 @@ async function loadAll() {
     $("resumeLink").classList.add("hidden");
   }
 
-  state.connected = true;
-  $("authStatus").className = "conn-pill conn-on";
-  $("authStatusText").textContent = state.repo;
+  $("authStatus").querySelector(".status-dot").className = "status-dot dot-on";
+  $("authStatusText").textContent = "Connected";
   $("notConnectedBanner").classList.add("hidden");
-  $("overviewContent").classList.remove("hidden");
+  $("contactsWorkspace").classList.remove("hidden");
   $("disconnectBtn").classList.remove("hidden");
   $("refreshAllBtn").classList.remove("hidden");
+  $("saveContactsBtn").classList.remove("hidden");
   $("runBatchBtn").classList.remove("hidden");
   refreshLatestRun();
 }
 
-// --- Workflow dispatch & polling ---
+// --- Workflow Dispatch & Polling ---
 async function triggerWorkflow(inputs) {
   await ghFetch(`/actions/workflows/hr_mailer.yml/dispatches`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ ref: state.branch, inputs }),
   });
-  showToast(`Workflow triggered (${inputs.mode})! Runner starting...`);
+  showToast(`Workflow triggered (${inputs.mode})`);
   setTimeout(refreshLatestRun, 2500);
 }
 
@@ -366,15 +382,12 @@ async function refreshLatestRun() {
       box.innerHTML = `<span class="muted">No recent workflow runs found.</span>`;
       return;
     }
-    const badgeCls =
-      run.status !== "completed" ? "badge-info" :
-      run.conclusion === "success" ? "badge-ok" : "badge-err";
     const statusLabel = run.status === "completed" ? `${run.status} (${run.conclusion})` : run.status;
     box.innerHTML = `
-      <div class="inline-between">
+      <div class="row-between">
         <div>
-          <span class="badge ${badgeCls}">${escapeHtml(statusLabel)}</span>
-          <div class="muted" style="margin-top:6px;">Triggered ${new Date(run.created_at).toLocaleString()}</div>
+          <strong>${escapeHtml(statusLabel)}</strong>
+          <div class="muted" style="margin-top:3px;">${new Date(run.created_at).toLocaleString()}</div>
         </div>
         <a href="${run.html_url}" target="_blank" class="link">View Logs ↗</a>
       </div>
@@ -400,18 +413,18 @@ $("connectBtn").addEventListener("click", async () => {
   state.branch = $("branchInput").value.trim() || "main";
   state.token = $("tokenInput").value.trim();
   if (!state.repo || !state.token) {
-    showToast("Please enter both repository and GitHub token.", true);
+    showToast("Enter both repository and GitHub token.", true);
     return;
   }
   localStorage.setItem(STORAGE_KEY, JSON.stringify({ repo: state.repo, branch: state.branch, token: state.token }));
   await withLoading($("connectBtn"), "Connecting...", async () => {
     try {
       await loadAll();
-      showToast("Connected and loaded repository!");
-      switchTab("overview");
+      showToast("Connected!");
+      switchTab("contacts");
     } catch (e) {
-      $("authStatus").className = "conn-pill conn-err";
-      $("authStatusText").textContent = "Connection Failed";
+      $("authStatus").querySelector(".status-dot").className = "status-dot dot-err";
+      $("authStatusText").textContent = "Failed";
       showToast(e.message, true);
     }
   });
@@ -423,32 +436,33 @@ $("disconnectBtn").addEventListener("click", () => {
   state.connected = false;
   $("tokenInput").value = "";
   $("notConnectedBanner").classList.remove("hidden");
-  $("overviewContent").classList.add("hidden");
+  $("contactsWorkspace").classList.add("hidden");
   $("disconnectBtn").classList.add("hidden");
   $("refreshAllBtn").classList.add("hidden");
+  $("saveContactsBtn").classList.add("hidden");
   $("runBatchBtn").classList.add("hidden");
-  $("authStatus").className = "conn-pill conn-off";
-  $("authStatusText").textContent = "Not Connected";
-  showToast("Disconnected.");
+  $("authStatus").querySelector(".status-dot").className = "status-dot dot-off";
+  $("authStatusText").textContent = "Not connected";
+  $("pageMeta").textContent = "Connect GitHub to load contacts";
 });
 
 $("refreshAllBtn").addEventListener("click", () =>
-  withLoading($("refreshAllBtn"), "Refreshing...", () => loadAll().then(() => showToast("Data refreshed!")))
+  loadAll().then(() => showToast("Refreshed from GitHub!"))
 );
 $("refreshRunsBtn").addEventListener("click", refreshLatestRun);
 
 $("statusPills").addEventListener("click", (e) => {
-  const pill = e.target.closest(".pill");
-  if (!pill) return;
-  document.querySelectorAll("#statusPills .pill").forEach((p) => p.classList.remove("active"));
-  pill.classList.add("active");
-  state.statusFilter = pill.dataset.filter;
+  const seg = e.target.closest(".seg");
+  if (!seg) return;
+  document.querySelectorAll("#statusPills .seg").forEach((s) => s.classList.remove("active"));
+  seg.classList.add("active");
+  state.statusFilter = seg.dataset.filter;
   renderContacts();
 });
 
 $("searchContacts").addEventListener("input", renderContacts);
 
-$("contactsTableBody").addEventListener("click", async (e) => {
+$("groupedContacts").addEventListener("click", async (e) => {
   const btn = e.target.closest("button[data-action]");
   if (!btn) return;
   const idx = parseInt(btn.dataset.idx, 10);
@@ -462,7 +476,7 @@ $("contactsTableBody").addEventListener("click", async (e) => {
     setContactsDirty(true);
     renderContacts();
   } else if (action === "remove") {
-    if (!confirm(`Remove ${contact.email} from contacts?`)) return;
+    if (!confirm(`Remove ${contact.email}?`)) return;
     state.contacts.splice(idx, 1);
     setContactsDirty(true);
     renderContacts();
@@ -492,7 +506,7 @@ $("addContactForm").addEventListener("submit", (e) => {
   setContactsDirty(true);
   renderContacts();
   e.target.reset();
-  showToast(`Added ${email} (click "Save Changes to GitHub" to commit).`);
+  showToast(`Added ${email} — click Save CSV to commit.`);
 });
 
 $("saveContactsBtn").addEventListener("click", () =>
@@ -510,7 +524,7 @@ $("saveContactsBtn").addEventListener("click", () =>
 
 $("quickSendForm").addEventListener("submit", async (e) => {
   e.preventDefault();
-  await withLoading($("quickSendBtn"), "Dispatching...", async () => {
+  await withLoading($("quickSendBtn"), "Sending...", async () => {
     try {
       await triggerWorkflow({
         mode: "single",
@@ -525,14 +539,14 @@ $("quickSendForm").addEventListener("submit", async (e) => {
 });
 
 $("runBatchBtn").addEventListener("click", () => {
-  if (!confirm("Trigger daily HR batch email run now via GitHub Actions?")) return;
+  if (!confirm("Run daily HR batch email now via GitHub Actions?")) return;
   withLoading($("runBatchBtn"), "Triggering...", () =>
     triggerWorkflow({ mode: "batch" }).catch((e) => showToast(e.message, true))
   );
 });
 
 $("dryRunBtn").addEventListener("click", () =>
-  withLoading($("dryRunBtn"), "Triggering...", () =>
+  withLoading($("dryRunBtn"), "Running...", () =>
     triggerWorkflow({ mode: "dry-run" }).catch((e) => showToast(e.message, true))
   )
 );
@@ -561,7 +575,6 @@ $("saveTemplatesBtn").addEventListener("click", () =>
   })
 );
 
-// Resume dropzone + upload
 const dropzone = $("resumeDropzone");
 $("resumeFileInput").addEventListener("change", () => {
   const f = $("resumeFileInput").files[0];
@@ -580,7 +593,7 @@ dropzone.addEventListener("drop", (e) => {
 
 $("uploadResumeBtn").addEventListener("click", () => {
   const file = $("resumeFileInput").files[0];
-  if (!file) { showToast("Please select a PDF file first.", true); return; }
+  if (!file) { showToast("Select a PDF file first.", true); return; }
   const btn = $("uploadResumeBtn");
   const reader = new FileReader();
   reader.onload = async () => {
@@ -592,7 +605,7 @@ $("uploadResumeBtn").addEventListener("click", () => {
         const label = `${meta.name} (${(meta.size / 1024).toFixed(1)} KB)`;
         $("resumeInfo").textContent = label;
         $("overviewResume").textContent = label;
-        showToast("Resume uploaded & committed to GitHub!");
+        showToast("Resume updated on GitHub!");
       } catch (e) {
         showToast(e.message, true);
       }
@@ -625,7 +638,6 @@ $("saveScheduleBtn").addEventListener("click", () =>
   })
 );
 
-// Auto-connect on load
 window.addEventListener("DOMContentLoaded", () => {
   const saved = localStorage.getItem(STORAGE_KEY);
   if (!saved) {

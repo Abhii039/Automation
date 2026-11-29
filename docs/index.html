@@ -3,233 +3,211 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Outreach Studio — HR Email Control Panel</title>
+  <title>Outreach — HR Automation</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div class="app-shell">
-    <!-- Sidebar -->
+    <!-- Left Sidebar -->
     <aside class="sidebar">
-      <div class="sidebar-brand">
-        <div class="brand-icon">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+      <div>
+        <div class="sidebar-top">
+          <div class="ws-badge">
+            <span class="ws-logo">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+            </span>
+            <span class="ws-name">Outreach</span>
+          </div>
+          <button id="refreshAllBtn" class="icon-btn hidden" title="Refresh from GitHub">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+          </button>
         </div>
-        <div>
-          <div class="brand-title">Outreach Studio</div>
-          <div class="brand-sub">GitHub Actions Mailer</div>
-        </div>
+
+        <nav class="nav-group">
+          <button class="nav-item active" data-tab="contacts">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span>Contacts</span>
+            <span class="nav-count" id="navPendingCount">0</span>
+          </button>
+          <button class="nav-item" data-tab="overview">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            <span>Quick Send &amp; Runs</span>
+          </button>
+        </nav>
+
+        <div class="nav-section-label">Workspace</div>
+        <nav class="nav-group">
+          <button class="nav-item" data-tab="templates">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            <span>Templates</span>
+          </button>
+          <button class="nav-item" data-tab="schedule">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <span>Schedule &amp; Resume</span>
+          </button>
+          <button class="nav-item" data-tab="settings">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span>GitHub Settings</span>
+          </button>
+        </nav>
       </div>
 
-      <nav class="nav-list" id="navList">
-        <button class="nav-item active" data-tab="overview">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
-          <span>Overview &amp; Send</span>
-        </button>
-        <button class="nav-item" data-tab="contacts">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-          <span>Contacts</span>
-          <span class="nav-pill" id="navPendingCount">0</span>
-        </button>
-        <button class="nav-item" data-tab="templates">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-          <span>Email Templates</span>
-        </button>
-        <button class="nav-item" data-tab="schedule">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-          <span>Schedule &amp; Resume</span>
-        </button>
-        <button class="nav-item" data-tab="settings">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-          <span>GitHub Settings</span>
-        </button>
-      </nav>
-
       <div class="sidebar-footer">
-        <div id="authStatus" class="conn-pill conn-off">
-          <span class="dot"></span>
-          <span id="authStatusText">Not Connected</span>
+        <div id="authStatus" class="conn-row">
+          <span class="status-dot dot-off"></span>
+          <span id="authStatusText">Not connected</span>
         </div>
-        <button id="themeToggleBtn" class="btn btn-ghost btn-sm" title="Toggle Light/Dark Theme">
-          Theme
-        </button>
+        <div class="user-row">
+          <span class="user-avatar">AD</span>
+          <span class="user-name">Abhii039/Automation</span>
+        </div>
       </div>
     </aside>
 
     <!-- Main Content -->
-    <div class="main-area">
-      <!-- Top Bar -->
-      <header class="page-header">
-        <div>
-          <h1 id="pageTitle">Overview &amp; Quick Send</h1>
-          <p class="page-desc" id="pageDesc">Monitor outreach metrics, trigger manual sends, and track GitHub Actions.</p>
+    <div class="workspace">
+      <!-- Top Header -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <span class="topbar-title" id="pageTitle">Contacts</span>
+          <span class="topbar-meta" id="pageMeta">Connect GitHub to load contacts</span>
         </div>
-        <div class="header-actions">
-          <button id="refreshAllBtn" class="btn btn-ghost btn-sm hidden">Refresh Data</button>
-          <button id="runBatchBtn" class="btn btn-primary btn-sm hidden">Run Daily Batch</button>
+        <div class="topbar-right">
+          <span id="contactsDirtyBadge" class="unsaved-tag hidden">Unsaved changes</span>
+          <button id="saveContactsBtn" class="btn btn-ghost btn-sm hidden">Save CSV</button>
+          <button id="runBatchBtn" class="btn btn-accent btn-sm hidden">+ Run Batch</button>
         </div>
       </header>
 
-      <!-- TAB: OVERVIEW -->
-      <section class="tab-panel active" id="tab-overview">
-        <div id="notConnectedBanner" class="card empty-state">
-          <h3>Connect your GitHub Repository</h3>
-          <p class="muted">Enter your Fine-Grained Personal Access Token in <strong>GitHub Settings</strong> to load contacts, templates, resume, and schedule.</p>
-          <button class="btn btn-primary" data-goto="settings">Open GitHub Settings</button>
+      <!-- Sub-tabs (underline style) -->
+      <div class="subtabs">
+        <button class="subtab active" data-tab="contacts">Contacts</button>
+        <button class="subtab" data-tab="overview">Quick Send</button>
+        <button class="subtab" data-tab="templates">Templates</button>
+        <button class="subtab" data-tab="schedule">Schedule &amp; Resume</button>
+        <button class="subtab" data-tab="settings">Settings</button>
+      </div>
+
+      <!-- TAB: CONTACTS (Primary Linear-style Grouped View) -->
+      <section class="tab-panel active" id="tab-contacts">
+        <div id="notConnectedBanner" class="empty-banner">
+          <p>Connect your GitHub repository in <strong>Settings</strong> to manage your live outreach list.</p>
+          <button class="btn btn-accent btn-sm" data-goto="settings">Open Settings</button>
         </div>
 
-        <div id="overviewContent" class="hidden stack-lg">
-          <!-- KPI Row -->
-          <div class="kpi-grid">
-            <div class="kpi-card">
-              <div class="kpi-label">Total Contacts</div>
-              <div class="kpi-value" id="kpiTotal">0</div>
-            </div>
-            <div class="kpi-card kpi-info">
-              <div class="kpi-label">Pending (Queued)</div>
-              <div class="kpi-value" id="kpiPending">0</div>
-            </div>
-            <div class="kpi-card kpi-ok">
-              <div class="kpi-label">Sent</div>
-              <div class="kpi-value" id="kpiSent">0</div>
-            </div>
-            <div class="kpi-card kpi-warn">
-              <div class="kpi-label">Skipped / Paused</div>
-              <div class="kpi-value" id="kpiSkipped">0</div>
-            </div>
+        <div id="contactsWorkspace" class="hidden">
+          <!-- Segmented Count Bar -->
+          <div class="segment-bar" id="statusPills">
+            <button type="button" class="seg active" data-filter="all">All <span id="cntAll">0</span></button>
+            <button type="button" class="seg" data-filter="pending">Pending <span id="cntPending">0</span></button>
+            <button type="button" class="seg" data-filter="sent">Sent <span id="cntSent">0</span></button>
+            <button type="button" class="seg" data-filter="skipped">Skipped <span id="cntSkipped">0</span></button>
+            <button type="button" class="seg" data-filter="error">Errors <span id="cntError">0</span></button>
           </div>
 
-          <div class="grid-2">
-            <!-- Manual Send Card -->
-            <div class="card">
-              <div class="card-head">
-                <div>
-                  <h2>Manual Quick-Send</h2>
-                  <p class="muted">Send a single personalized email with your current template &amp; resume.</p>
-                </div>
-              </div>
-              <form id="quickSendForm" class="stack">
-                <label class="field">
-                  <span>Recipient Email *</span>
-                  <input type="email" id="quickEmail" required placeholder="hr@company.com" />
-                </label>
-                <div class="grid-2-tight">
-                  <label class="field">
-                    <span>Recipient Name</span>
-                    <input type="text" id="quickName" placeholder="Hiring Manager" />
-                  </label>
-                  <label class="field">
-                    <span>Company</span>
-                    <input type="text" id="quickCompany" placeholder="Acme Corp" />
-                  </label>
-                </div>
-                <div class="actions-row">
-                  <button type="submit" id="quickSendBtn" class="btn btn-primary">Send Email Now</button>
-                  <button type="button" id="dryRunBtn" class="btn btn-ghost">Run Dry-Run Preview</button>
-                </div>
-              </form>
+          <!-- Filter + Add Row -->
+          <div class="toolbar">
+            <div class="search-box">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input type="search" id="searchContacts" placeholder="Filter by email, name, or company..." />
             </div>
-
-            <!-- Live Action Status Card -->
-            <div class="card">
-              <div class="card-head">
-                <div>
-                  <h2>GitHub Actions Runner</h2>
-                  <p class="muted">Live status of <code>hr_mailer.yml</code> workflows.</p>
-                </div>
-                <button id="refreshRunsBtn" class="btn btn-ghost btn-sm">Refresh</button>
-              </div>
-              <div id="workflowStatusBox" class="status-box">
-                <span class="muted">No recent workflow runs found.</span>
-              </div>
-              <div class="mini-summary">
-                <div><span class="muted">Daily Schedule:</span> <strong id="overviewSchedule">--:-- IST</strong></div>
-                <div><span class="muted">Attached Resume:</span> <strong id="overviewResume">--</strong></div>
-              </div>
-            </div>
+            <form id="addContactForm" class="quick-add">
+              <input type="email" id="newEmail" required placeholder="Add email..." />
+              <input type="text" id="newName" placeholder="Name" />
+              <input type="text" id="newCompany" placeholder="Company" />
+              <button type="submit" class="btn btn-ghost btn-sm">+ Add</button>
+            </form>
           </div>
+
+          <!-- Table Column Header -->
+          <div class="list-header">
+            <span class="col-key">Key</span>
+            <span class="col-title">Contact</span>
+            <span class="col-state">State</span>
+            <span class="col-company">Company</span>
+            <span class="col-when">Sent</span>
+            <span class="col-act">Actions</span>
+          </div>
+
+          <!-- Grouped Collapsible Sections -->
+          <div id="groupedContacts"></div>
         </div>
       </section>
 
-      <!-- TAB: CONTACTS -->
-      <section class="tab-panel" id="tab-contacts">
-        <div class="card">
-          <div class="card-head">
-            <div>
-              <h2>HR Contacts (<code>hr_contacts.csv</code>)</h2>
-              <p class="muted">Toggle <strong>Enable / Skip</strong> to control who receives the daily batch, or send individually.</p>
-            </div>
-            <div class="actions-row">
-              <span id="contactsDirtyBadge" class="badge badge-warn hidden">Unsaved Changes</span>
-              <button id="saveContactsBtn" class="btn btn-primary">Save Changes to GitHub</button>
-            </div>
+      <!-- TAB: QUICK SEND & RUNS -->
+      <section class="tab-panel" id="tab-overview">
+        <div class="panel-pad grid-2">
+          <div class="flat-card">
+            <h3>Manual Quick-Send</h3>
+            <p class="muted">Send a single personalized email immediately via GitHub Actions.</p>
+            <form id="quickSendForm" class="stack" style="margin-top: 14px;">
+              <label class="field">
+                <span>Recipient Email *</span>
+                <input type="email" id="quickEmail" required placeholder="hr@company.com" />
+              </label>
+              <div class="grid-2-tight">
+                <label class="field">
+                  <span>Name</span>
+                  <input type="text" id="quickName" placeholder="Hiring Manager" />
+                </label>
+                <label class="field">
+                  <span>Company</span>
+                  <input type="text" id="quickCompany" placeholder="Acme Corp" />
+                </label>
+              </div>
+              <div class="row-actions">
+                <button type="submit" id="quickSendBtn" class="btn btn-accent btn-sm">Send Email Now</button>
+                <button type="button" id="dryRunBtn" class="btn btn-ghost btn-sm">Dry Run Preview</button>
+              </div>
+            </form>
           </div>
 
-          <form id="addContactForm" class="add-bar">
-            <input type="email" id="newEmail" required placeholder="New email address (required)" />
-            <input type="text" id="newName" placeholder="Name (optional)" />
-            <input type="text" id="newCompany" placeholder="Company (optional)" />
-            <button type="submit" class="btn btn-secondary">+ Add Contact</button>
-          </form>
-
-          <div class="filter-toolbar">
-            <input type="search" id="searchContacts" placeholder="Search by email, name, or company..." />
-            <div class="filter-pills" id="statusPills">
-              <button type="button" class="pill active" data-filter="all">All</button>
-              <button type="button" class="pill" data-filter="pending">Pending</button>
-              <button type="button" class="pill" data-filter="skipped">Skipped</button>
-              <button type="button" class="pill" data-filter="sent">Sent</button>
-              <button type="button" class="pill" data-filter="error">Errors</button>
+          <div class="flat-card">
+            <div class="row-between">
+              <div>
+                <h3>GitHub Actions Runner</h3>
+                <p class="muted">Latest execution of <code>hr_mailer.yml</code></p>
+              </div>
+              <button id="refreshRunsBtn" class="btn btn-ghost btn-sm">Refresh</button>
             </div>
-          </div>
-
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Contact</th>
-                  <th>Company</th>
-                  <th>Status</th>
-                  <th>Sent At</th>
-                  <th style="text-align:right;">Actions</th>
-                </tr>
-              </thead>
-              <tbody id="contactsTableBody"></tbody>
-            </table>
+            <div id="workflowStatusBox" class="inset-box" style="margin-top: 14px;">
+              <span class="muted">No recent workflow runs found.</span>
+            </div>
+            <div class="meta-pairs" style="margin-top: 14px;">
+              <div><span class="muted">Schedule</span><strong id="overviewSchedule">--:-- IST</strong></div>
+              <div><span class="muted">Resume</span><strong id="overviewResume">--</strong></div>
+            </div>
           </div>
         </div>
       </section>
 
       <!-- TAB: TEMPLATES -->
       <section class="tab-panel" id="tab-templates">
-        <div class="card">
-          <div class="card-head">
-            <div>
-              <h2>Email Subject &amp; Body Templates</h2>
-              <div class="chip-row">
-                <span class="muted">Click to copy placeholder:</span>
-                <button type="button" class="chip" data-copy="{name}">{name}</button>
-                <button type="button" class="chip" data-copy="{company}">{company}</button>
-                <button type="button" class="chip" data-copy="{email}">{email}</button>
-                <button type="button" class="chip" data-copy="{sender_email}">{sender_email}</button>
-              </div>
+        <div class="panel-pad">
+          <div class="row-between" style="margin-bottom: 14px;">
+            <div class="chip-row">
+              <span class="muted">Placeholders:</span>
+              <button type="button" class="chip" data-copy="{name}">{name}</button>
+              <button type="button" class="chip" data-copy="{company}">{company}</button>
+              <button type="button" class="chip" data-copy="{email}">{email}</button>
+              <button type="button" class="chip" data-copy="{sender_email}">{sender_email}</button>
             </div>
-            <button id="saveTemplatesBtn" class="btn btn-primary">Save Templates to GitHub</button>
+            <button id="saveTemplatesBtn" class="btn btn-accent btn-sm">Save Templates</button>
           </div>
 
           <div class="stack">
             <label class="field">
-              <span>Subject Line (<code>templates/hr_subject.txt</code>)</span>
+              <span>Subject (<code>templates/hr_subject.txt</code>)</span>
               <input type="text" id="tplSubject" />
             </label>
-
             <div class="grid-2">
               <div class="stack">
                 <label class="field">
-                  <span>Plain Text Fallback (<code>templates/hr_email.txt</code>)</span>
-                  <textarea id="tplText" rows="9"></textarea>
+                  <span>Plain Text Body (<code>templates/hr_email.txt</code>)</span>
+                  <textarea id="tplText" rows="8"></textarea>
                 </label>
                 <label class="field">
                   <span>HTML Body (<code>templates/hr_email.html</code>)</span>
@@ -238,7 +216,7 @@
               </div>
               <div class="field">
                 <span>Live HTML Preview</span>
-                <iframe id="htmlPreviewFrame" sandbox="" class="preview-frame-tall"></iframe>
+                <iframe id="htmlPreviewFrame" sandbox="" class="preview-frame"></iframe>
               </div>
             </div>
           </div>
@@ -247,36 +225,36 @@
 
       <!-- TAB: SCHEDULE & RESUME -->
       <section class="tab-panel" id="tab-schedule">
-        <div class="grid-2">
-          <div class="card">
-            <h2>Daily Schedule Timer</h2>
-            <p class="muted">Sets the automated daily GitHub Actions cron trigger in <code>hr_mailer.yml</code>.</p>
+        <div class="panel-pad grid-2">
+          <div class="flat-card">
+            <h3>Daily Schedule Timer</h3>
+            <p class="muted">Updates <code>cron</code> in <code>.github/workflows/hr_mailer.yml</code>.</p>
             <div class="stack" style="margin-top: 14px;">
               <label class="field">
-                <span>Send Time (IST, UTC+5:30)</span>
+                <span>Daily Send Time (IST, UTC+5:30)</span>
                 <input type="time" id="scheduleTimeInput" value="09:30" />
               </label>
-              <div class="info-box" id="scheduleUtcHint">Cron: '0 4 * * *' (04:00 UTC)</div>
+              <div class="inset-box" id="scheduleUtcHint">Cron: '0 4 * * *' (04:00 UTC)</div>
               <div>
-                <button id="saveScheduleBtn" class="btn btn-primary">Update Schedule Timer</button>
+                <button id="saveScheduleBtn" class="btn btn-accent btn-sm">Update Timer</button>
               </div>
             </div>
           </div>
 
-          <div class="card">
-            <h2>Resume Attachment (<code>resume.pdf</code>)</h2>
-            <p class="muted">Automatically attached to every outgoing email.</p>
+          <div class="flat-card">
+            <h3>Resume Attachment (<code>resume.pdf</code>)</h3>
+            <p class="muted">Attached to all outgoing batch and manual emails.</p>
             <div class="stack" style="margin-top: 14px;">
-              <div class="info-box inline-between">
+              <div class="inset-box row-between">
                 <span id="resumeInfo">Loading...</span>
-                <a id="resumeLink" href="#" target="_blank" class="link">View on GitHub ↗</a>
+                <a id="resumeLink" href="#" target="_blank" class="link">View PDF ↗</a>
               </div>
               <label class="dropzone" id="resumeDropzone">
                 <input type="file" id="resumeFileInput" accept="application/pdf,.pdf" hidden />
                 <span id="resumeFileName">Click or drag &amp; drop a new PDF here</span>
               </label>
               <div>
-                <button id="uploadResumeBtn" class="btn btn-secondary">Upload &amp; Replace Resume</button>
+                <button id="uploadResumeBtn" class="btn btn-ghost btn-sm">Upload &amp; Replace Resume</button>
               </div>
             </div>
           </div>
@@ -285,31 +263,33 @@
 
       <!-- TAB: SETTINGS -->
       <section class="tab-panel" id="tab-settings">
-        <div class="card" style="max-width: 680px;">
-          <div class="card-head">
-            <div>
-              <h2>GitHub Repository Connection</h2>
-              <p class="muted">Your Fine-Grained PAT is stored only in your browser's <code>localStorage</code>.</p>
+        <div class="panel-pad">
+          <div class="flat-card" style="max-width: 560px;">
+            <div class="row-between">
+              <div>
+                <h3>GitHub Connection</h3>
+                <p class="muted">Fine-Grained PAT is stored only in browser <code>localStorage</code>.</p>
+              </div>
+              <button id="disconnectBtn" class="btn btn-danger btn-sm hidden">Disconnect</button>
             </div>
-            <button id="disconnectBtn" class="btn btn-danger btn-sm hidden">Disconnect</button>
-          </div>
-          <div class="stack">
-            <div class="grid-2-tight">
+            <div class="stack" style="margin-top: 14px;">
+              <div class="grid-2-tight">
+                <label class="field">
+                  <span>Repository</span>
+                  <input type="text" id="repoInput" value="Abhii039/Automation" />
+                </label>
+                <label class="field">
+                  <span>Branch</span>
+                  <input type="text" id="branchInput" value="main" />
+                </label>
+              </div>
               <label class="field">
-                <span>Repository (owner/repo)</span>
-                <input type="text" id="repoInput" value="Abhii039/Automation" />
+                <span>GitHub PAT (Contents, Actions, Workflows: Read &amp; write)</span>
+                <input type="password" id="tokenInput" placeholder="github_pat_..." />
               </label>
-              <label class="field">
-                <span>Branch</span>
-                <input type="text" id="branchInput" value="main" />
-              </label>
-            </div>
-            <label class="field">
-              <span>Fine-Grained Personal Access Token (Contents, Actions, Workflows: Read &amp; write)</span>
-              <input type="password" id="tokenInput" placeholder="github_pat_..." />
-            </label>
-            <div class="actions-row">
-              <button id="connectBtn" class="btn btn-primary">Connect &amp; Load Repository</button>
+              <div>
+                <button id="connectBtn" class="btn btn-accent btn-sm">Connect &amp; Load</button>
+              </div>
             </div>
           </div>
         </div>
