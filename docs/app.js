@@ -1,4 +1,7 @@
 const STORAGE_KEY = "hr_outreach_gh_cfg";
+const AUTH_SESSION_KEY = "hr_outreach_authed";
+const AUTH_SALT = "outreach-salt";
+const AUTH_HASH = "a19141edb270524c34884b31f98bd0dd3d733143c112b0b59e361df401847c62";
 const WORKFLOW_PATH = ".github/workflows/hr_mailer.yml";
 const CONTACTS_PATH = "hr_contacts.csv";
 const RESUME_PATH = "resume.pdf";
@@ -638,7 +641,14 @@ $("saveScheduleBtn").addEventListener("click", () =>
   })
 );
 
-window.addEventListener("DOMContentLoaded", () => {
+async function sha256Hex(str) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+  return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function unlockApp() {
+  $("loginScreen").classList.add("hidden");
+  $("appShell").classList.remove("hidden");
   const saved = localStorage.getItem(STORAGE_KEY);
   if (!saved) {
     switchTab("settings");
@@ -653,5 +663,32 @@ window.addEventListener("DOMContentLoaded", () => {
     else switchTab("settings");
   } catch (_) {
     switchTab("settings");
+  }
+}
+
+$("loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  $("loginError").classList.add("hidden");
+  const email = $("loginEmail").value.trim().toLowerCase();
+  const pwd = $("loginPassword").value;
+  const digest = await sha256Hex(`${AUTH_SALT}:${email}:${pwd}`);
+  if (digest === AUTH_HASH) {
+    localStorage.setItem(AUTH_SESSION_KEY, AUTH_HASH);
+    unlockApp();
+  } else {
+    $("loginError").classList.remove("hidden");
+  }
+});
+
+$("logoutBtn").addEventListener("click", () => {
+  localStorage.removeItem(AUTH_SESSION_KEY);
+  $("appShell").classList.add("hidden");
+  $("loginScreen").classList.remove("hidden");
+  $("loginPassword").value = "";
+});
+
+window.addEventListener("DOMContentLoaded", () => {
+  if (localStorage.getItem(AUTH_SESSION_KEY) === AUTH_HASH) {
+    unlockApp();
   }
 });
